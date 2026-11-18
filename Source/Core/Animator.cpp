@@ -45,6 +45,7 @@ MT::Rect& Animation::Get() {
 			return clips[currentFrame / frameDelay];
 		case AnimType::Singular:
 			if (currentFrame >= lastFrame) {
+				finished = true;
 				return clips.back();
 			}
 			return clips[currentFrame / frameDelay];
@@ -58,6 +59,7 @@ MT::Rect& Animation::Get() {
 
 		case AnimType::SingularBack:
 			if (currentFrame >= lastFrame) {
+				finished = true;
 				return clips[0];
 			}
 			return clips[(clips.size() - 1) - (currentFrame / frameDelay)];
@@ -96,12 +98,14 @@ MT::Rect& Animation::Get() {
 
 		case AnimType::EndStartSingularSecond:
 			if (currentFrame >= lastFrame) {
+				finished = true;
 				return clips.back();
 			}
 			return clips[currentFrame / frameDelay];
 
 		case AnimType::StartEndSingularSecond:
 			if (currentFrame >= lastFrame) {
+				finished = true;
 				return clips[0];
 			}
 			return clips[(clips.size() - 1) - (currentFrame / frameDelay)];
@@ -119,6 +123,7 @@ void Animation::Reset() {
 	firstFrame = static_cast<unsigned int>(Global::frameCount);
 	if (type == AnimType::StartEndSingularSecond) { type = AnimType::StartEndSingular; }
 	if (type == AnimType::EndStartSingularSecond) { type = AnimType::EndStartSingular; }
+	finished = false;
 }
 
 void Animation::CloneFrame(const unsigned int index, const unsigned int count) {
@@ -144,5 +149,8 @@ Animation CopyAnimation(Animation* animation) {
 	anim.lastFrame = animation->frameDelay * static_cast<unsigned int>(animation->clips.size());
 	anim.type = animation->type;
 	anim.clips = animation->clips;
+
+	if (anim.type == AnimType::StartEndSingularSecond) { anim.type = AnimType::StartEndSingular; }
+	if (anim.type == AnimType::EndStartSingularSecond) { anim.type = AnimType::EndStartSingular; }
 	return anim;
 }

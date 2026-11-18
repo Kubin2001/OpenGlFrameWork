@@ -6,6 +6,8 @@
 #include "Window.h"
 #include "Camera.h"
 
+#include "Animator.h"
+
 class Game {
 private:
 	MT::Window window{};
@@ -13,7 +15,7 @@ private:
 	SDL_Event event = {};
 	std::unique_ptr<UI> ui = nullptr;
 
-	Label* lb = nullptr;
+	Animation anim{};
 
 public:
 	void Start();
