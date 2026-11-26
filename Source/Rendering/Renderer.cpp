@@ -166,6 +166,7 @@ glm::vec2 RotateAndTranslate2D(float localX, float localY, const glm::vec2& cent
 
 bool MT::Renderer::Start(const MT::Window &mtWindow) {
     this->window = mtWindow.GetWindow();
+    SDL_GL_SetSwapInterval(0);
     SDL_GL_GetDrawableSize(this->window, &W, &H);
     vievPort.Set(0, 0, W, H);
     // Deklaracja zmiennych dla Vertex Array Object (VAO) i Vertex Buffer Object (VBO)

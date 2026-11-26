@@ -43,6 +43,9 @@ void Game::Start() {
 
 	ren->FlatDrawSetUp();
 
+	FileExplorer fe;
+	fe.Open();
+
 	anim = CreateAnimation(6, 30, 30, 25, AnimType::Looped);
 
 }

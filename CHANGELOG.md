@@ -242,3 +242,4 @@ was removed or the new one was added to folder
 - Sliders stick to the mouse when LMB is still pressed
 - ui->DeleteElement(Elem*&) overload
 - You can get information if animation is finisched by calling anim.isFinished()
+- VSync is now turned off by default

@@ -7,14 +7,14 @@
 #include <thread>
 
 static void CreateErrorBox(UI* ui, const std::string& text) {
-	PopUpBox *pb =  ui->CreatePopUpBoxF("erroxBox" + std::to_string(RandInt(0, 1000)), 120, 200, 5, 100, 40,nullptr,"arial12px");
+	PopUpBox *pb =  ui->CreatePopUpBoxF("erroxBox" + std::to_string(RandInt(0, 1000)), 120, 200, 5, 100, 40,nullptr,"arial12");
 	pb->SetColor(120, 120, 120);
 	pb->text = text;
 	pb->SetTextAligment(TextAligment::Centered);
 }
 
 static void CreateInfoBox(UI* ui, const std::string& text) {
-	PopUpBox* pb = ui->CreatePopUpBoxF("erroxBox" + std::to_string(RandInt(0, 1000)), 120, 200, 5, 100, 40, nullptr, "arial12px");
+	PopUpBox* pb = ui->CreatePopUpBoxF("erroxBox" + std::to_string(RandInt(0, 1000)), 120, 200, 5, 100, 40, nullptr, "arial12");
 	pb->SetColor(120, 120, 120);
 	pb->text = text;
 	pb->SetTextAligment(TextAligment::Centered);
@@ -24,7 +24,7 @@ static void CreateInfoBox(UI* ui, const std::string& text) {
 
 void PathMaker::CreateSaveMenu() {
 	if (!saveSection.GetClickBoxes().empty()) { return; }
-	Label* lb = ui->CreateLabelF("saveBack", 50, 50, 190, 200, nullptr, "arial20px", "Saving", 1.0f, 0, 10);
+	Label* lb = ui->CreateLabelF("saveBack", 50, 50, 190, 200, nullptr, "arial20", "Saving", 1.0f, 0, 10);
 	lb->SetTextAligment(TextAligment::CenteredX); 
 	lb->SetShape(ElemShape::Rounded);
 	lb->SetColor(40, 40, 40, 255); 
@@ -32,7 +32,7 @@ void PathMaker::CreateSaveMenu() {
 	lb->SetFontColor(40, 255, 255);
 	saveSection.Add(lb);
 
-	ClickBox* cb = ui->CreateClickBoxF("saveTxt", 60, 100, 40, 40, nullptr, "arial12px", "Txt", 1.0f, 0, -15);
+	ClickBox* cb = ui->CreateClickBoxF("saveTxt", 60, 100, 40, 40, nullptr, "arial12", "Txt", 1.0f, 0, -15);
 	cb->SetTextAligment(TextAligment::CenteredX);
 	cb->SetShape(ElemShape::Rounded);
 	cb->SetColor(0, 255, 0, 255);
@@ -40,7 +40,7 @@ void PathMaker::CreateSaveMenu() {
 	cb->SetFontColor(40, 255, 255);
 	saveSection.Add(cb);
 
-	cb = ui->CreateClickBoxF("saveCsv", 125, 100, 40, 40, nullptr, "arial12px", "Csv", 1.0f, 0, -15);
+	cb = ui->CreateClickBoxF("saveCsv", 125, 100, 40, 40, nullptr, "arial12", "Csv", 1.0f, 0, -15);
 	cb->SetTextAligment(TextAligment::CenteredX);
 	cb->SetShape(ElemShape::Rounded);
 	cb->SetColor(40, 40, 40, 255);
@@ -48,7 +48,7 @@ void PathMaker::CreateSaveMenu() {
 	cb->SetFontColor(40, 255, 255);
 	saveSection.Add(cb);
 
-	cb = ui->CreateClickBoxF("saveBin", 190, 100, 40, 40, nullptr, "arial12px", "Bin", 1.0f, 0, -15);
+	cb = ui->CreateClickBoxF("saveBin", 190, 100, 40, 40, nullptr, "arial12", "Bin", 1.0f, 0, -15);
 	cb->SetTextAligment(TextAligment::CenteredX);
 	cb->SetShape(ElemShape::Rounded);
 	cb->SetColor(40, 40, 40, 255);
@@ -56,14 +56,14 @@ void PathMaker::CreateSaveMenu() {
 	cb->SetFontColor(40, 255, 255);
 	saveSection.Add(cb);
 
-	TextBox* tb = ui->CreateTextBoxF("saveName", 90, 150, 110, 40, nullptr, "arial20px", "Name"); 
+	TextBox* tb = ui->CreateTextBoxF("saveName", 90, 150, 110, 40, nullptr, "arial20", "Name"); 
 	tb->SetTextAligment(TextAligment::Centered);
 	tb->SetShape(ElemShape::Rounded);
 	tb->SetColor(70, 70, 70, 255);
 	tb->SetBorder(2, 70, 160, 255);
 	saveSection.Add(tb);
 
-	cb = ui->CreateClickBoxF("saveConf", 125, 200, 40, 30, nullptr, "arial12px", "Save");
+	cb = ui->CreateClickBoxF("saveConf", 125, 200, 40, 30, nullptr, "arial12", "Save");
 	cb->SetTextAligment(TextAligment::Centered);
 	cb->SetShape(ElemShape::Rounded);
 	cb->SetColor(40, 40, 40, 255);
@@ -338,7 +338,7 @@ void PathMaker::Render() {
 			}
 			break;
 	}
-	ui->DrawRawText(ui->GetFont("arial12px"), 10, 10, statusText, 0, { 230, 230, 230 });
+	ui->DrawRawText(ui->GetFont("arial12"), 10, 10, statusText, 0, { 230, 230, 230 });
 	ui->Render();
 	ren->Present();
 }
@@ -363,8 +363,8 @@ void PathMaker::Open(bool compressStart, bool compressEnd, bool compressZeros, i
 
 	texMan.Start(ren);
 	ui = new UI(ren);
-	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial12px", &texMan);
-	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial20px", &texMan);
+	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial12", &texMan);
+	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial20", &texMan);
 
 	statusText = "Press R to start";
 	saveSection.Init(ui);

@@ -71,7 +71,7 @@ void FileExplorer::CreateElement(int x, int y, const std::string& dirPath, const
 	cb->SetHoverFilter(1, 255, 255, 255, 70);
 
 	folderElementsNames.emplace_back(ui->CreateClickBox("Name" + dirPath, x + 20, y, 300 - 75, 20,
-		nullptr, ui->GetFont("arial12px"), dirName,1.0f,5));
+		nullptr, ui->GetFont("arial12"), dirName,1.0f,5));
 	cb = folderElementsNames.back();
 	cb->SetColor(255, 255, 255, 0);
 	cb->SetHoverFilter(true, 255, 255, 255, 70);
@@ -121,11 +121,11 @@ std::string FileExplorer::Open(const std::string& path) {
 	texMan.Start(renderer);
 	texMan.DeepLoad("Textures/FileExplorer");
 	ui = new UI(renderer);
-	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial12px",&texMan);
+	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 12, "arial12",&texMan);
 
 	extensionsTextures = LoadExtensionTextures(&texMan);
 
-	ClickBox *cb =  ui->CreateClickBox("ArrowLeft", 10, 10, 30, 20, nullptr, ui->GetFont("arial12px"), "<-");
+	ClickBox *cb =  ui->CreateClickBox("ArrowLeft", 10, 10, 30, 20, nullptr, ui->GetFont("arial12"), "<-");
 	cb->SetColor(60, 60, 60);
 	cb = ui->CreateClickBox("RetPathCheckBox", 10, 50, 30, 30);
 	cb->SetColor(255, 0, 0);
@@ -244,7 +244,7 @@ void FileExplorer::Input() {
 		if (cb->IsHovered() && !retPath.empty()) {
 			Point mouse = GetMousePos();
 			std::string breakPath = BreakLines(retPath,35);
-			ui->DrawRawText(ui->GetFont("arial12px"), mouse.x, mouse.y, breakPath, 15, { 200, 200, 200 });
+			ui->DrawRawText(ui->GetFont("arial12"), mouse.x, mouse.y, breakPath, 15, { 200, 200, 200 });
 		}
 	}
 }
