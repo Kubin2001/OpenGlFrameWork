@@ -549,23 +549,28 @@ bool FontManager::CrateTempFontFromTTF(const char* ttfPath, const int size, cons
 	}
 
 	// Creating texture atlas from glyphs
-	constexpr int maxTextureWidth = 2048; // 2048 is quite small it can in theory be at most 4096 openGL max texture size
+	
+	int maxTextureWidth = 0;
+	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxTextureWidth);
+	maxTextureWidth = std::min(4096, maxTextureWidth);
 
 	// Fix texture
 	int x = 0;
 	int y = 0;
+	int minWidth = 0;
 	for (auto& rect : sourceRectangles) {
 		if (x + rect.w + 1 > maxTextureWidth) {
 			x = 0;
 			y += maxH + 1;
 		}
+		minWidth += rect.w + 1;
 		rect.x = x;
 		rect.y = y;
 		x += rect.w + 1;
 	}
 
 
-	SDL_Surface* atlas = SDL_CreateRGBSurfaceWithFormat(0, maxTextureWidth, y +maxH +1, 32, SDL_PIXELFORMAT_RGBA32);
+	SDL_Surface* atlas = SDL_CreateRGBSurfaceWithFormat(0, std::min(maxTextureWidth,minWidth), y +maxH +1, 32, SDL_PIXELFORMAT_RGBA32);
 	SDL_FillRect(atlas, nullptr, SDL_MapRGBA(atlas->format, 0, 0, 0, 0));
 
 	for (size_t i = 0; i < sourceRectangles.size(); i++) {

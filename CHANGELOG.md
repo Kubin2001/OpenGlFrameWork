@@ -243,3 +243,4 @@ was removed or the new one was added to folder
 - ui->DeleteElement(Elem*&) overload
 - You can get information if animation is finisched by calling anim.isFinished()
 - VSync is now turned off by default
+- Fonts no longer have minimal width of 2048 px

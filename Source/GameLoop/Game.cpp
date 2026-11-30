@@ -42,12 +42,6 @@ void Game::Start() {
 	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 40, "arial40");
 
 	ren->FlatDrawSetUp();
-
-	FileExplorer fe;
-	fe.Open();
-
-	anim = CreateAnimation(6, 30, 30, 25, AnimType::Looped);
-
 }
 
 void Game::LogicUpdate() {
@@ -66,20 +60,16 @@ void Game::FrameUpdate() {
 void Game::Input() {
 	while (SDL_PollEvent(&event)) {
 		ui->ManageInput(event);
-		if (event.type == SDL_KEYUP && event.key.keysym.scancode == SDL_SCANCODE_R) {
-			anim.Reset();
-		}
 		Exit();
 	}
 }
 
 void Game::Render() {
 	ren->ClearFrame(255, 255, 255);
-	ren->DrawSpriteEX({ 50,50,100,100 }, anim.Get(), TexMan::GetTex("AnimTest"));
-
-	if (anim.isFinished()) {
-		ren->DrawRect({ 200,200,100,100 }, { 0,0,0 });
-	}
+	MT::Texture* tex = TexMan::GetTex("arial12");
+	MT::Rect rect{ 10,10,tex->w,tex->h };
+	ren->DrawFilteredSprite(rect, tex, {0,0,0});
+	ren->DrawBorder(rect, { 0,0,180 }, 2);
 
 	ui->Render();
 	ren->Present();
