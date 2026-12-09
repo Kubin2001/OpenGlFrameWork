@@ -48,4 +48,4 @@ Animation CreateAnimation(const int clipsAmount, const int frameWidth,
 Animation CreateAnimation(const std::vector<MT::Rect> &frames, const int frameDelay, AnimType type = AnimType::Singular);
 
 
-Animation CopyAnimation(Animation* animation);
+Animation CopyAnimation(const Animation& animation);

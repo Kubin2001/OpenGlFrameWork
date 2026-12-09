@@ -139,16 +139,13 @@ void Animation::CloneFrame(const unsigned int index, const unsigned int count) {
 	lastFrame = static_cast<unsigned int>(clips.size()) * frameDelay;
 }
 
-Animation CopyAnimation(Animation* animation) {
-	if (animation == nullptr) {
-		throw std::exception("Passed animation is empty cannot copy");
-	}
+Animation CopyAnimation(const Animation& animation) {
 	Animation anim;
 	anim.firstFrame = static_cast<unsigned int>(Global::frameCount);
-	anim.frameDelay = animation->frameDelay;
-	anim.lastFrame = animation->frameDelay * static_cast<unsigned int>(animation->clips.size());
-	anim.type = animation->type;
-	anim.clips = animation->clips;
+	anim.frameDelay = animation.frameDelay;
+	anim.lastFrame = animation.frameDelay * static_cast<unsigned int>(animation.clips.size());
+	anim.type = animation.type;
+	anim.clips = animation.clips;
 
 	if (anim.type == AnimType::StartEndSingularSecond) { anim.type = AnimType::StartEndSingular; }
 	if (anim.type == AnimType::EndStartSingularSecond) { anim.type = AnimType::EndStartSingular; }
