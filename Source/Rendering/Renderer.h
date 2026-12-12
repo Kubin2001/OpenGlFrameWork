@@ -213,17 +213,26 @@ namespace MT {
 			if (this == &rt) {
 				return;
 			}
+			if (this->FBO != 0) {
+				glDeleteFramebuffers(1, &this->FBO);
+			}
+			delete this->tex;
+
 			this->FBO = rt.FBO;
 			this->tex = rt.tex;
 			rt.tex = nullptr;
 			rt.FBO = 0;
-
 		}
 
-		RenderTarget& operator = (RenderTarget&& rt) noexcept{
+		RenderTarget& operator=(RenderTarget&& rt) noexcept {
 			if (this == &rt) {
 				return *this;
 			}
+			if (this->FBO != 0) {
+				glDeleteFramebuffers(1, &this->FBO);
+			}
+			delete this->tex;
+
 			this->FBO = rt.FBO;
 			this->tex = rt.tex;
 			rt.tex = nullptr;
@@ -244,7 +253,7 @@ namespace MT {
 		private:
 		SDL_Window* window  = nullptr;
 		Rect vievPort{0,0,0,0};
-		unsigned int VAO = 0, VBO = 0;
+		unsigned int VBO = 0;
 
 		//Vaos
 		GLuint rectVao = 0;

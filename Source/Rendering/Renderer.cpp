@@ -171,13 +171,11 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
     vievPort.Set(0, 0, W, H);
     // Deklaracja zmiennych dla Vertex Array Object (VAO) i Vertex Buffer Object (VBO)
     // Generowanie VAO (Vertex Array Object) - obiekt przechowujący konfigurację atrybutów wierzchołków
-    glGenVertexArrays(1, &VAO);
 
     // Generowanie VBO (Vertex Buffer Object) - bufor przechowujący dane wierzchołków
     glGenBuffers(1, &VBO);
 
     // Bindowanie VAO - od tego momentu wszystkie operacje na VAO będą dotyczyć tego obiektu
-    glBindVertexArray(VAO);
 
     // Bindowanie VBO - od tego momentu wszystkie operacje na VBO będą dotyczyć tego bufora
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -343,10 +341,8 @@ void MT::Renderer::Clear() {
     glBindVertexArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
 
-    glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
     glDeleteBuffers(1, &uVievPort);
-    VAO = 0;
     VBO = 0;
     uVievPort = 0;
 
@@ -359,6 +355,18 @@ void MT::Renderer::Clear() {
     renderCircleId = 0;
     renderCopyFilterId = 0;
 
+    GLuint vaos[] = {
+        rectVao, rectExVao, copyVao, copyPartVao, copyExVao, copyCircleVao,
+        circleVao, roundedVao, roundedCopyVao, filteredVao, borderVao,
+        roundedBorderVao, maskedVao, doubleMaskedVao, shapeVao, shadowVao,
+        uprVao, flatVao
+    };
+    glDeleteVertexArrays(static_cast<GLsizei>(std::size(vaos)), vaos);
+
+    rectVao = rectExVao = copyVao = copyPartVao = copyExVao = copyCircleVao = 0;
+    circleVao = roundedVao = roundedCopyVao = filteredVao = borderVao = 0;
+    roundedBorderVao = maskedVao = doubleMaskedVao = shapeVao = shadowVao = 0;
+    uprVao = flatVao = 0;
 
     globalVertices.clear();
     flatRenderVec.clear();

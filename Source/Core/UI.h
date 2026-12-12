@@ -445,13 +445,13 @@ class UI{
 
 		void CheckHover(UIElemBase* elem, bool &hoverStop);
 
-		void CheckTextBoxInteraction(TextBox* tb, SDL_Event& event);
+		void CheckTextBoxInteraction(TextBox* tb, SDL_Event& event, const Point& mousePos);
 
 		void ManageTextBoxTextInput(TextBox* tb, SDL_Event& event);
 
-		void CheckClickBoxes(ClickBox* cb, unsigned int eventType, bool& forceStop, SDL_Event& event);
+		void CheckClickBoxes(ClickBox* cb, unsigned int eventType, bool& forceStop, SDL_Event& event, const Point& mousePos);
 
-		void SlideSliders(Slider* slider, SDL_Event& event);
+		void SlideSliders(Slider* slider, SDL_Event& event, const Point& mousePos);
 
 		UIElemBase* GetElem(const std::string& name);
 		Label* GetLabel(const std::string& name);

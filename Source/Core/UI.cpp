@@ -434,11 +434,10 @@ void UI::CheckHover(UIElemBase *elem, bool &hoverStop) {
 	}
 }
 
-void UI::CheckTextBoxInteraction(TextBox *tb, SDL_Event& event) {
+void UI::CheckTextBoxInteraction(TextBox *tb, SDL_Event& event, const Point &mousePos) {
 	if (!tb->turnedOn) { return; }
 	if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
-		MT::Rect temprect{ event.button.x ,event.button.y,1,1 };
-		if (SimpleCollision(tb->rect, temprect)) {
+		if (tb->rect.IsColliding(mousePos)) {
 			tb->isUsed = true;
 		}
 		else {
@@ -466,15 +465,14 @@ void UI::ManageTextBoxTextInput(TextBox *tb, SDL_Event& event) {
 	}
 }
 
-void UI::CheckClickBoxes(ClickBox *cb, unsigned int eventType, bool &forceStop, SDL_Event& event) {
+void UI::CheckClickBoxes(ClickBox *cb, unsigned int eventType, bool &forceStop, SDL_Event& event, const Point& mousePos) {
 	if (event.type == eventType) {
 		// Checks from newest to oldest it does not really have diffence on overall order
 		// since status is called when you want but if you use stopCheckAtFirst setting it will not call
 		// click box behing the first even if it still colides with mouse 
 		if (!cb->IsOn()) { return; }
 
-		MT::Rect temprect{ event.button.x ,event.button.y,1,1 };
-		if (!SimpleCollision(cb->rect, temprect)) { return; }
+		if(!cb->rect.IsColliding(mousePos)) { return; }
 		cb->SetStatus(true);
 
 		if (cb->GetClickSound() != "") { 
@@ -485,13 +483,13 @@ void UI::CheckClickBoxes(ClickBox *cb, unsigned int eventType, bool &forceStop, 
 }
 
 
-void UI::SlideSliders(Slider* slider, SDL_Event& event) {
+void UI::SlideSliders(Slider* slider, SDL_Event& event, const Point &mousePos) {
 	if (event.button.button != SDL_BUTTON_LEFT) { 
 		slider->selected = false;
 		return; 
 	}
-	MT::Rect temprect{ event.button.x ,event.button.y,1,1 };
-	if (!slider->rect.IsColliding(temprect)) {
+
+	if (!slider->rect.IsColliding(mousePos)) {
 		if (!slider->selected) {
 			return;
 		}
@@ -500,13 +498,13 @@ void UI::SlideSliders(Slider* slider, SDL_Event& event) {
 	
 
 	if (slider->slideType == SliderSlide::X) {
-		slider->rect.x = temprect.x - slider->rect.w / 2;
+		slider->rect.x = mousePos.x - slider->rect.w / 2;
 		slider->rect.x = std::max(slider->rect.x, slider->min);
 		slider->rect.x = std::min(slider->rect.x, slider->max - slider->rect.w);
 
 	}
 	else {
-		slider->rect.y = temprect.y - slider->rect.h / 2;
+		slider->rect.y = mousePos.y - slider->rect.h / 2;
 		slider->rect.y = std::max(slider->rect.y, slider->min);
 		slider->rect.y = std::min(slider->rect.y, slider->max - slider->rect.h);
 	}
@@ -520,6 +518,8 @@ void UI::ManageInput(SDL_Event& event) {
 	}
 	bool clickBoxesStopped = false;
 	bool hoverStopped = false;
+
+	Point mousePos = GetMousePos();
 	
 
 	auto CheckElem = [&](UIElemBase* elem) {
@@ -530,23 +530,23 @@ void UI::ManageInput(SDL_Event& event) {
 		if (elem->castType == CastType::ClickBox) {
 			if (clickBoxesStopped) { return; }
 			ClickBox* cb = static_cast<ClickBox*>(elem);
-			CheckClickBoxes(cb, eventType, clickBoxesStopped, event);
+			CheckClickBoxes(cb, eventType, clickBoxesStopped, event,mousePos);
 		}
 		else if (elem->castType == CastType::TextBox) {
 			TextBox* tb = static_cast<TextBox*>(elem);
-			CheckTextBoxInteraction(tb, event);
+			CheckTextBoxInteraction(tb, event,mousePos);
 			ManageTextBoxTextInput(tb, event);
 		}
 		else if (elem->castType == CastType::Slider) {
 			Slider* sl = static_cast<Slider*>(elem);
-			SlideSliders(sl,event);
+			SlideSliders(sl,event,mousePos);
 		}
 	};
 
-	MT::Rect mouseRect{ event.button.x ,event.button.y,1,1 };
+
 	if (settings.useLayersInRendering) {
 		for (auto layerIter = LayerVec.rbegin(); layerIter != LayerVec.rend(); layerIter++) {
-			if (layerIter->clipTest && !mouseRect.IsColliding(layerIter->clipRect)) { continue; }
+			if (layerIter->clipTest && !layerIter->clipRect.IsColliding(mousePos)) { continue; }
 			for (auto elemIter = layerIter->elements.rbegin(); elemIter != layerIter->elements.rend(); elemIter++) {
 				UIElemBase* elem = *elemIter;
 				CheckElem(elem);
