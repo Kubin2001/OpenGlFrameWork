@@ -240,11 +240,36 @@ namespace MT {
 			return *this;
 		}
 
+
+
 		~RenderTarget() {
 			if (FBO != 0) { 
 				glDeleteFramebuffers(1,&FBO);
 			}
 			delete tex;
+		}
+	};
+
+	class AutoVao {
+	public:
+		GLuint vao = 0u;
+
+		AutoVao() {
+			glGenVertexArrays(1, &vao);
+		}
+
+		AutoVao(const AutoVao& rt) = delete;
+		AutoVao& operator = (const AutoVao& rt) = delete;
+
+		AutoVao(AutoVao&& rt) noexcept = delete;
+
+		AutoVao& operator=(AutoVao&& rt) noexcept = delete;
+
+		~AutoVao() {
+			if (vao != 0) {
+				glDeleteVertexArrays(1, &vao);
+			}
+			vao = 0u;
 		}
 	};
 
@@ -256,25 +281,25 @@ namespace MT {
 		unsigned int VBO = 0;
 
 		//Vaos
-		GLuint rectVao = 0;
-		GLuint rectExVao = 0;
-		GLuint copyVao = 0;
-		GLuint copyPartVao = 0;
-		GLuint copyExVao = 0;
-		GLuint copyCircleVao = 0;
-		GLuint circleVao = 0;
-		GLuint roundedVao = 0;
-		GLuint roundedCopyVao = 0;
-		GLuint filteredVao = 0;
-		GLuint borderVao = 0;
-		GLuint roundedBorderVao = 0;
-		GLuint maskedVao = 0;
-		GLuint doubleMaskedVao = 0;
-		GLuint shapeVao = 0;
-		GLuint shadowVao = 0;
+		AutoVao rectVao;
+		AutoVao rectExVao;
+		AutoVao copyVao;
+		AutoVao copyPartVao;
+		AutoVao copyExVao;
+		AutoVao copyCircleVao;
+		AutoVao circleVao;
+		AutoVao roundedVao;
+		AutoVao roundedCopyVao;
+		AutoVao filteredVao;
+		AutoVao borderVao;
+		AutoVao roundedBorderVao;
+		AutoVao maskedVao;
+		AutoVao doubleMaskedVao;
+		AutoVao shapeVao;
+		AutoVao shadowVao;
 
-		GLuint uprVao = 0;
-		GLuint flatVao = 0;
+		AutoVao uprVao;
+		AutoVao flatVao;
 
 		ShaderLoader loader{};
 		//Shaders IDs
@@ -337,7 +362,7 @@ namespace MT {
 		std::unique_ptr<RenderTarget> renderTarget = nullptr;
 
 		MT_FORCEINLINE void CheckUPRProgram() {
-			SwapProgram(uprId, uprVao);
+			SwapProgram(uprId, uprVao.vao);
 			currentSize = UPRSize;
 
 			if (currentIndex + currentSize > Renderer::batchSize) {
@@ -376,6 +401,14 @@ namespace MT {
 		}
 
 		public:
+
+		Renderer(const Renderer& rt) = delete;
+		Renderer& operator = (const Renderer& rt) = delete;
+
+		Renderer(Renderer&& rt) noexcept = delete;
+
+		Renderer& operator=(Renderer&& rt) noexcept = delete;
+
 		int W = 0, H = 0;
 
 		Renderer() = default;
@@ -416,7 +449,7 @@ namespace MT {
 			if (!vievPort.IsColliding(rect)) {
 				return;
 			}
-			SwapProgram(renderRectId, rectVao);
+			SwapProgram(renderRectId, rectVao.vao);
 
 			currentSize = Renderer::renderRectSize;
 
@@ -439,7 +472,7 @@ namespace MT {
 				return;
 			}
 
-			SwapProgram(renderRectExId, rectExVao);
+			SwapProgram(renderRectExId, rectExVao.vao);
 
 			currentSize = Renderer::renderRectExSize;
 
@@ -473,7 +506,7 @@ namespace MT {
 		}
 
 		inline void DrawLine(const Point &p1, const Point& p2, const int thickness, const Color& col, const unsigned char alpha = 255) {
-				SwapProgram(renderRectExId, rectExVao);
+				SwapProgram(renderRectExId, rectExVao.vao);
 
 				currentSize = Renderer::renderRectExSize;
 
@@ -521,7 +554,7 @@ namespace MT {
 
 			BindTex0(texture);
 
-			SwapProgram(renderCopyId, copyVao);
+			SwapProgram(renderCopyId, copyVao.vao);
 
 			currentSize = renderCopySize;
 
@@ -545,7 +578,7 @@ namespace MT {
 
 			BindTex0(texture);
 
-			SwapProgram(renderCopyPartId, copyPartVao);
+			SwapProgram(renderCopyPartId, copyPartVao.vao);
 
 			const float sourceX = static_cast<float>(source.x) / texture->w;
 			const float sourceY = static_cast<float>(source.y) / texture->h;
@@ -579,7 +612,7 @@ namespace MT {
 			}
 			BindTex0(texture);
 
-			SwapProgram(renderCopyExId, copyExVao);
+			SwapProgram(renderCopyExId, copyExVao.vao);
 			currentSize = renderCopyExSize;
 
 			const float sourceX = static_cast<float>(source.x) / texture->w;
@@ -637,7 +670,7 @@ namespace MT {
 
 			BindTex0(texture);
 
-			SwapProgram(renderCopyCircleId, copyCircleVao);
+			SwapProgram(renderCopyCircleId, copyCircleVao.vao);
 
 			currentSize = renderCopyCircleSize;
 
@@ -659,7 +692,7 @@ namespace MT {
 		inline void DrawCircle(const Rect& rect, const Color& col, const unsigned char alpha = 255, const float radius = 0.5f) {
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderCircleId, circleVao);
+			SwapProgram(renderCircleId, circleVao.vao);
 
 			currentSize = renderCircleSize;
 
@@ -681,7 +714,7 @@ namespace MT {
 		inline void DrawRoundedRect(const Rect& rect, const Color& col, const unsigned char alpha = 255, int roundingSize = 8) {
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderRoundedId, roundedVao);
+			SwapProgram(renderRoundedId, roundedVao.vao);
 
 			currentSize = renderRoundedSize;
 
@@ -704,7 +737,7 @@ namespace MT {
 			if (!texture) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderCopyRoundedId, roundedCopyVao);
+			SwapProgram(renderCopyRoundedId, roundedCopyVao.vao);
 
 			BindTex0(texture);
 
@@ -733,7 +766,7 @@ namespace MT {
 
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderCopyFilterId, filteredVao);
+			SwapProgram(renderCopyFilterId, filteredVao.vao);
 
 			BindTex0(texture);
 
@@ -771,7 +804,7 @@ namespace MT {
 		inline void DrawBorder(const Rect& rect, const Color& col, const int width, const unsigned char alpha = 255) {
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderBorderId, borderVao);
+			SwapProgram(renderBorderId, borderVao.vao);
 
 			currentSize = renderBorderSize;
 
@@ -793,7 +826,7 @@ namespace MT {
 		inline void DrawRoundedBorder(const Rect& rect, const Color& col, const int width,  const int roundingSize = 8, const unsigned char alpha = 255) {
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderRoundedBorderId, roundedBorderVao);
+			SwapProgram(renderRoundedBorderId, roundedBorderVao.vao);
 
 			currentSize = renderRoundedBorderSize;
 
@@ -826,7 +859,7 @@ namespace MT {
 				glActiveTexture(GL_TEXTURE0);
 			}
 
-			SwapProgram(renderMaskedId, maskedVao);
+			SwapProgram(renderMaskedId, maskedVao.vao);
 
 			const float sourceX = static_cast<float>(source.x) / tex1->w;
 			const float sourceY = static_cast<float>(source.y) / tex1->h;
@@ -866,7 +899,7 @@ namespace MT {
 				glActiveTexture(GL_TEXTURE0);
 			}
 
-			SwapProgram(renderDoubleMaskedId, doubleMaskedVao);
+			SwapProgram(renderDoubleMaskedId, doubleMaskedVao.vao);
 
 			const float sourceX = static_cast<float>(source.x) / tex1->w;
 			const float sourceY = static_cast<float>(source.y) / tex1->h;
@@ -907,7 +940,7 @@ namespace MT {
 
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderShapeId, shapeVao);
+			SwapProgram(renderShapeId, shapeVao.vao);
 
 			BindTex0(texture);
 
@@ -932,7 +965,7 @@ namespace MT {
 
 			if (!vievPort.IsColliding(rect)) { return; }
 
-			SwapProgram(renderShadowId, shadowVao);
+			SwapProgram(renderShadowId, shadowVao.vao);
 
 			BindTex0(texture);
 
@@ -1465,6 +1498,8 @@ namespace MT {
 
 		void Clear();
 
+		~Renderer();
+
 		void Resize(const unsigned int w, const unsigned int h);
 
 		//
@@ -1497,7 +1532,7 @@ namespace MT {
 		inline void FlatDrawPresent() {
 			Present(false);
 			currentProgram = flatRenderCopyId;
-			glBindVertexArray(flatVao);
+			glBindVertexArray(flatVao.vao);
 			glUseProgram(flatRenderCopyId);
 
 			for (auto& entry : flatRenderVec) {

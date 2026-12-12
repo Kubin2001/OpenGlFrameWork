@@ -377,6 +377,5 @@ void PathMaker::Open(bool compressStart, bool compressEnd, bool compressZeros, i
 
 	ui->ClearAll();
 	texMan.Clear();
-	ren->Clear();
 	delete ren;
 }

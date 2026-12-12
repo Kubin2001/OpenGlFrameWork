@@ -153,7 +153,6 @@ std::string FileExplorer::Maintain() {
 
 	ui->ClearAll();
 	texMan.Clear();
-	renderer->Clear();
 	delete renderer;
 	return retPath;
 }

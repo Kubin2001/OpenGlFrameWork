@@ -200,9 +200,8 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
 
 
 
-    auto DefineAtributes = [](unsigned int VBO, unsigned int& VAO, unsigned int size, const std::vector<unsigned int>& values) {
-        glGenVertexArrays(1, &VAO);
-        glBindVertexArray(VAO);
+    auto DefineAtributes = [](unsigned int VBO, const AutoVao &vao, unsigned int size, const std::vector<unsigned int>& values) {
+        glBindVertexArray(vao.vao);
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
 
         unsigned int spread = 0;
@@ -337,40 +336,6 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
 }
 
 
-void MT::Renderer::Clear() {
-    glBindVertexArray(0);
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &uVievPort);
-    VBO = 0;
-    uVievPort = 0;
-
-    currentProgram = 0;
-    currentTexture = 0;
-    currentMaskTexture = 0;
-    renderCopyId = 0;
-    renderRectId = 0;
-    renderCopyCircleId = 0;
-    renderCircleId = 0;
-    renderCopyFilterId = 0;
-
-    GLuint vaos[] = {
-        rectVao, rectExVao, copyVao, copyPartVao, copyExVao, copyCircleVao,
-        circleVao, roundedVao, roundedCopyVao, filteredVao, borderVao,
-        roundedBorderVao, maskedVao, doubleMaskedVao, shapeVao, shadowVao,
-        uprVao, flatVao
-    };
-    glDeleteVertexArrays(static_cast<GLsizei>(std::size(vaos)), vaos);
-
-    rectVao = rectExVao = copyVao = copyPartVao = copyExVao = copyCircleVao = 0;
-    circleVao = roundedVao = roundedCopyVao = filteredVao = borderVao = 0;
-    roundedBorderVao = maskedVao = doubleMaskedVao = shapeVao = shadowVao = 0;
-    uprVao = flatVao = 0;
-
-    globalVertices.clear();
-    flatRenderVec.clear();
-}
 
 void MT::Renderer::Resize(const unsigned int w, const unsigned int h) {
     if (this->W == static_cast<int>(w) && this->H == static_cast<int>(h)) {
@@ -424,4 +389,12 @@ void MT::Renderer::ResetClipSize() {
     Present(false);
     glScissor(0, 0, W, H);
     glDisable(GL_SCISSOR_TEST);
+}
+
+MT::Renderer::~Renderer() {
+    glBindVertexArray(0);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &uVievPort);
 }

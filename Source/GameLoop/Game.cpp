@@ -42,6 +42,7 @@ void Game::Start() {
 	ui->CrateTempFontFromTTF("Fonts/arial.ttf", 40, "arial40");
 
 	ren->FlatDrawSetUp();
+
 }
 
 void Game::LogicUpdate() {
@@ -90,7 +91,6 @@ Game::~Game() {
 	SoundMan::Clear();
 	SceneMan::Clear();
 	Logger::Close();
-	ren->Clear();
 	ui->ClearAll();
 	SDL_Quit();
 }
