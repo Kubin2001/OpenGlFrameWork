@@ -373,6 +373,17 @@ class UI{
 
 		}
 
+
+		void CheckHover(UIElemBase* elem, bool& hoverStop);
+
+		void CheckTextBoxInteraction(TextBox* tb, SDL_Event& event, const Point& mousePos);
+
+		void ManageTextBoxTextInput(TextBox* tb, SDL_Event& event);
+
+		void CheckClickBoxes(ClickBox* cb, unsigned int eventType, bool& forceStop, SDL_Event& event, const Point& mousePos);
+
+		void SlideSliders(Slider* slider, SDL_Event& event, const Point& mousePos);
+
 		struct Settings {
 		private:
 			// Render elements based on their z layer not based on which was created last
@@ -387,6 +398,8 @@ class UI{
 
 			friend class UI;
 		};
+
+
 
 	public:
 
@@ -443,15 +456,6 @@ class UI{
 		// Renaming and rehasing element
 		bool RenameElem(const std::string& name, const std::string& newName);
 
-		void CheckHover(UIElemBase* elem, bool &hoverStop);
-
-		void CheckTextBoxInteraction(TextBox* tb, SDL_Event& event, const Point& mousePos);
-
-		void ManageTextBoxTextInput(TextBox* tb, SDL_Event& event);
-
-		void CheckClickBoxes(ClickBox* cb, unsigned int eventType, bool& forceStop, SDL_Event& event, const Point& mousePos);
-
-		void SlideSliders(Slider* slider, SDL_Event& event, const Point& mousePos);
 
 		UIElemBase* GetElem(const std::string& name);
 		Label* GetLabel(const std::string& name);
@@ -460,12 +464,12 @@ class UI{
 		PopUpBox* GetPopUpBox(const std::string& name);
 		Slider* GetSlider(const std::string& name);
 
+		// Resizes all ui elements border widths and textAligment
+		void Resize(Point newSize, Point oldSize, bool resizeFontSize = false);
+
+
 		// Consumes click box status if click box exist safe and recomended to ui->getClickBox->ConsumeStatus()
 		bool ConsumeIfExist(const std::string& name);
-
-		void SetElementColor(const std::string& name, const unsigned char R, unsigned char G, unsigned char B);
-		void SetElementBorderColor(const std::string& name, const unsigned char R, const unsigned char G, const unsigned char B);
-		void SetElementFontColor(const std::string& name, const unsigned char R, const unsigned char G, const unsigned char B);
 
 		void SetElementZLayer(const std::string& name, int zlayer);
 

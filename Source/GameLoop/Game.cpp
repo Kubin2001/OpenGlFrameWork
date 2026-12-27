@@ -43,6 +43,23 @@ void Game::Start() {
 
 	ren->FlatDrawSetUp();
 
+	Font* font = ui->GetFont("arial20");
+	Label* lb = ui->CreateLabel("", 10, 10, 100, 200, nullptr, font, "someText");
+	lb->SetColor(30, 30, 30);
+	lb->SetBorder(3, 255, 0, 0);
+
+	lb = ui->CreateLabel("", Global::windowWidth - 110, 10, 100, 200, nullptr, font, "someText 2 ");
+	lb->SetColor(30, 30, 30);
+	lb->SetBorder(3, 255, 0, 0);
+
+	lb = ui->CreateLabel("", 10, Global::windowHeight - 210, 100, 200, nullptr, font, "someText 3 ");
+	lb->SetColor(30, 30, 30);
+	lb->SetBorder(3, 255, 0, 0);
+
+	lb = ui->CreateLabel("", Global::windowWidth - 110, Global::windowHeight - 210, 100, 200, nullptr, font, "someText\n4");
+	lb->SetColor(30, 30, 30);
+	lb->SetBorder(3, 255, 0, 0);
+
 }
 
 void Game::LogicUpdate() {
@@ -61,17 +78,39 @@ void Game::FrameUpdate() {
 void Game::Input() {
 	while (SDL_PollEvent(&event)) {
 		ui->ManageInput(event);
+		Point oldSize{ Global::windowWidth, Global::windowHeight };
+		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_UP) {
+			Global::windowHeight += 100;
+			window.Resize(Global::windowWidth, Global::windowHeight);
+			ren->Resize(Global::windowWidth, Global::windowHeight);
+		}
+		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
+			Global::windowHeight -= 100;
+			window.Resize(Global::windowWidth, Global::windowHeight);
+			ren->Resize(Global::windowWidth, Global::windowHeight);
+		}
+		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
+			Global::windowWidth += 100;
+			window.Resize(Global::windowWidth, Global::windowHeight);
+			ren->Resize(Global::windowWidth, Global::windowHeight);
+		}
+		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
+			Global::windowWidth -= 100;
+			window.Resize(Global::windowWidth, Global::windowHeight);
+			ren->Resize(Global::windowWidth, Global::windowHeight);
+
+		}
+		Point newSize{ Global::windowWidth, Global::windowHeight };
+		if (newSize != oldSize) {
+			ui->Resize(newSize, oldSize,true);
+		}
+
 		Exit();
 	}
 }
 
 void Game::Render() {
 	ren->ClearFrame(255, 255, 255);
-	MT::Texture* tex = TexMan::GetTex("arial12");
-	MT::Rect rect{ 10,10,tex->w,tex->h };
-	ren->DrawFilteredSprite(rect, tex, {0,0,0});
-	ren->DrawBorder(rect, { 0,0,180 }, 2);
-
 	ui->Render();
 	ren->Present();
 }

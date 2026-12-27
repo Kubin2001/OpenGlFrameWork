@@ -629,34 +629,45 @@ Slider* UI::GetSlider(const std::string& name) {
 	return nullptr;
 }
 
+void UI::Resize(Point newSize, Point oldSize, bool resizeFontSize) {
+	float widthDiff = static_cast<float>(newSize.x) / static_cast<float>(oldSize.x);
+	float heightDiff = static_cast<float>(newSize.y) / static_cast<float>(oldSize.y);
+	float globalRatio = (widthDiff + heightDiff) / 2;
+
+	auto resizeElem = [](float wD, float hD, float gr, bool resizeFont, UIElemBase* elem) {
+		elem->rect.x = static_cast<int>(std::round(wD * static_cast<float>(elem->rect.x)));
+		elem->rect.y = static_cast<int>(std::round(hD * static_cast<float>(elem->rect.y)));
+		elem->rect.w = static_cast<int>(std::round(wD * static_cast<float>(elem->rect.w)));
+		elem->rect.h = static_cast<int>(std::round(hD * static_cast<float>(elem->rect.h)));
+
+		elem->borderThickness = static_cast<int>(std::round(gr * static_cast<float>(elem->borderThickness)));
+
+		elem->textStartX = static_cast<int>(std::round(wD * static_cast<float>(elem->textStartX)));
+		elem->textStartY = static_cast<int>(std::round(hD * static_cast<float>(elem->textStartY)));
+
+		if (resizeFont) {
+			elem->textScale = gr * static_cast<float>(elem->textScale);
+		}
+	};
+
+	if (settings.useLayersInRendering) {
+		for (auto& layer : LayerVec) {
+			for (auto& elem : layer.elements) {
+				resizeElem(widthDiff, heightDiff, globalRatio, resizeFontSize, elem);
+			}
+		}
+	}
+	else {
+		for (auto& elem : UiElemVec) {
+			resizeElem(widthDiff, heightDiff, globalRatio, resizeFontSize, elem);
+		}
+	}
+}
+
 bool UI::ConsumeIfExist(const std::string& name) {
 	ClickBox* cb = GetClickBox(name);
 	if (cb == nullptr) { return false; }
 	return cb->ConsumeStatus();
-}
-
-void UI::SetElementColor(const std::string& name, const unsigned char R, const unsigned char G, const unsigned char B) {
-	auto iter = UIElemMap.find(name);
-	if (iter == UIElemMap.end()) {
-		return;
-	}
-	iter->second->SetColor(R, G, B);
-}
-
-void UI::SetElementBorderColor(const std::string& name, const unsigned char R, const unsigned char G, const unsigned char B) {
-	auto iter = UIElemMap.find(name);
-	if (iter == UIElemMap.end()) {
-		return;
-	}
-	iter->second->SetBorderColor(R, G, B);
-}
-
-void UI::SetElementFontColor(const std::string& name, const unsigned char R, const unsigned char G, const unsigned char B) {
-	auto iter = UIElemMap.find(name);
-	if (iter == UIElemMap.end()) {
-		return;
-	}
-	iter->second->SetFontColor(R, G, B);
 }
 
 void UI::SetElementZLayer(const std::string& name, int zlayer) {
