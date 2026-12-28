@@ -218,7 +218,7 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
 
     DefineAtributes(VBO, rectExVao, renderRectExSize, { 4,1,1,2 });
 
-    DefineAtributes(VBO, copyVao, renderCopySize, { 4,1 });
+    DefineAtributes(VBO, copyVao, renderCopySize, { 4,1,1 });
 
     DefineAtributes(VBO, copyPartVao, renderCopyPartSize, { 4,4,1 });
 
@@ -329,8 +329,23 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
 
     glActiveTexture(GL_TEXTURE0);
 
-    renderTarget = std::make_unique<RenderTarget>(W, H);
+    // MaxTextureSlotsCalculations
+    glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &this->maxTextureSlots);
+    this->maxTextureSlots = std::min(this->maxTextureSlots, 32);
 
+    // Generating Samplers
+    cpuSamplers.resize(this->maxTextureSlots);
+
+    std::vector<GLint> samplerFiller;
+
+    for (size_t i = 0; i < this->maxTextureSlots; i++) {
+        samplerFiller.push_back(i);
+    }
+    glUseProgram(renderCopyId);
+    glUniform1iv(glGetUniformLocation(renderCopyId, "uTextures"), maxTextureSlots, samplerFiller.data());
+
+
+    renderTarget = std::make_unique<RenderTarget>(W, H);
     globalVertices.resize(batchSize);
     return true;
 }

@@ -198,7 +198,33 @@ ShaderLoader::~ShaderLoader() {
     shaderPrograms.clear(); 
 }
 
+static std::string GenSwitch(int maxTextures) {
+    std::string out;
+    out.reserve(2000);
+    out += "switch(oTexId){";
+    for (int i = 0; i < maxTextures; i++) {
+        out += std::format("case {}: texColor = texture(uTextures[{}], oTexCoord); break;\n", i, i);
+    }
+    out += "}";
+
+    return out;
+}
+
 void ShaderLoader::LoadSavedShaders() {
+    // Generating Macros
+
+    // Max Textures
+    int maxTextures = 0;
+    glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextures);
+    maxTextures = std::min(maxTextures, 32);
+    const std::string maxTexMacro = std::to_string(maxTextures);
+
+    // Switch
+    const std::string switchStrMacro = GenSwitch(maxTextures);
+
+    std::println("{}", switchStrMacro);
+
+    // Shaders Code
     if (!IsProgram("RenderRect")) {
         constexpr const char* vertexStr = R"glsl(
         #version 330 core
@@ -410,13 +436,16 @@ void ShaderLoader::LoadSavedShaders() {
     }
 
     if (!IsProgram("RenderCopy")) {
-        constexpr const char* vertexStr = R"glsl(
+        std::string  vertexStr = R"glsl(
         #version 330 core
         layout(location = 0) in vec4 aRect;
         layout(location = 1) in float aAlpha;
+        layout(location = 2) in float aTexId;
 
-        out vec2 outTexCoord;
-        out float outAlpha;
+        out vec2 oTexCoord;
+        out float oAlpha;
+        flat out int oTexId;
+
 
         layout(std140) uniform ViewportBlock {
             vec2 uVievPort;
@@ -453,31 +482,50 @@ void ShaderLoader::LoadSavedShaders() {
 
             gl_Position = vec4(finalPos, 0.0, 1.0);
 
-            outTexCoord = uvs[gl_VertexID % 6];
+            oTexCoord = uvs[gl_VertexID % 6];
 
-            outAlpha = aAlpha / 255.0;
+            oAlpha = aAlpha / 255.0;
+
+            oTexId = int(aTexId + 0.5);
         }
         )glsl";
 
-        constexpr const char* fragmentStr = R"glsl(
+        std::string fragmentStr = R"glsl(
         #version 330 core
 
         out vec4 FragColor;
 
-        in vec2 outTexCoord;
-        in float outAlpha;
+        in vec2 oTexCoord;
+        in float oAlpha;
+        flat in int oTexId;
 
-        uniform sampler2D texture1;
+        uniform sampler2D uTextures [__MAXTEXSLOTSMACRO];
 
 
         void main(){
-	        vec4 texcolor = texture(texture1,outTexCoord);
-	        texcolor.a *= outAlpha;
-	        FragColor = texcolor;
+	        vec4 texColor;
+
+	        __SWITCHGENMACRO;
+
+	        texColor.a *= oAlpha;
+	        FragColor = texColor;
         }
         )glsl";
 
-        CreateProgramStr("RenderCopy", vertexStr, fragmentStr);
+        constexpr std::string_view maxTexPlaceholder = "__MAXTEXSLOTSMACRO";
+        constexpr std::string_view switchPlaceholder = "__SWITCHGENMACRO";
+
+        size_t strIndex = fragmentStr.find(maxTexPlaceholder);
+        if (strIndex != std::string::npos) {
+            fragmentStr.replace(strIndex, maxTexPlaceholder.length(), maxTexMacro);
+        }
+
+        strIndex = fragmentStr.find(switchPlaceholder);
+        if (strIndex != std::string::npos) {
+            fragmentStr.replace(strIndex, switchPlaceholder.length(), switchStrMacro);
+        }
+
+        CreateProgramStr("RenderCopy", vertexStr.c_str(), fragmentStr.c_str());
     }
 
     if (!IsProgram("RenderCopyPart")) {

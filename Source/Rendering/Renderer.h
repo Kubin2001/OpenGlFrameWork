@@ -106,6 +106,7 @@ namespace MT {
 	class Texture {
 	private:
 		unsigned int batchIndex = 0;
+		GLint samplerIndex = 0;
 	public:
 		unsigned int texture = 0;
 		int w = 0;
@@ -330,11 +331,15 @@ namespace MT {
 		unsigned int currentTexture = 0;
 		unsigned int currentMaskTexture = 0;
 
+		std::vector<GLint> cpuSamplers{};
+		unsigned int cpuCurrTexId = 0u;
+		int maxTextureSlots = 0u;
+
 		//Veretex Sizes
 		unsigned int currentSize = 0;
 		inline static constexpr unsigned int renderRectSize = 5;
 		inline static constexpr unsigned int renderRectExSize = 8;
-		inline static constexpr unsigned int renderCopySize = 5;
+		inline static constexpr unsigned int renderCopySize = 6;
 		inline static constexpr unsigned int renderCopyPartSize = 9;
 		inline static constexpr unsigned int renderCopyExSize = 12;
 		inline static constexpr unsigned int renderCopyCircleSize = 6;
@@ -400,6 +405,21 @@ namespace MT {
 			}
 		}
 
+		inline void MoveSampler(MT::Texture* tex) {
+			if (tex->texture != cpuSamplers[tex->samplerIndex]) {
+				if (cpuCurrTexId + 1 > maxTextureSlots) {
+					Present(false);
+				}
+
+				tex->samplerIndex = static_cast<GLint>(cpuCurrTexId);
+				cpuSamplers[cpuCurrTexId] = tex->texture;
+				glActiveTexture(GL_TEXTURE0 + cpuCurrTexId);
+				glBindTexture(GL_TEXTURE_2D, tex->texture);
+
+				cpuCurrTexId++;
+			}
+		}
+
 		public:
 
 		Renderer(const Renderer& rt) = delete;
@@ -431,7 +451,9 @@ namespace MT {
 			glDrawArraysInstanced(GL_TRIANGLES, 0, 6, instanceCount);
 
 			currentIndex = 0;
-
+			cpuCurrTexId = 0u;
+			std::fill(cpuSamplers.begin(), cpuSamplers.end(), 0);
+			glActiveTexture(GL_TEXTURE0);
 			if (switchContext) { SDL_GL_SwapWindow(window); }
 		}
 
@@ -548,11 +570,9 @@ namespace MT {
 				currentIndex += currentSize;
 		}
 
-		inline void DrawSprite(const Rect& rect, const Texture* texture) {
+		inline void DrawSprite(const Rect& rect, Texture* texture) {
 			if (!texture) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
-
-			BindTex0(texture);
 
 			SwapProgram(renderCopyId, copyVao.vao);
 
@@ -562,12 +582,15 @@ namespace MT {
 				Present(false);
 			}
 
+			MoveSampler(texture);
+
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
 			ptr[1] = static_cast<float>(rect.y);
 			ptr[2] = static_cast<float>(rect.w);
 			ptr[3] = static_cast<float>(rect.h);
 			ptr[4] = static_cast<float>(texture->alpha);
+			ptr[5] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
