@@ -43,22 +43,18 @@ void Game::Start() {
 
 	ren->FlatDrawSetUp();
 
-	Font* font = ui->GetFont("arial20");
-	Label* lb = ui->CreateLabel("", 10, 10, 100, 200, nullptr, font, "someText");
-	lb->SetColor(30, 30, 30);
-	lb->SetBorder(3, 255, 0, 0);
-
-	lb = ui->CreateLabel("", Global::windowWidth - 110, 10, 100, 200, nullptr, font, "someText 2 ");
-	lb->SetColor(30, 30, 30);
-	lb->SetBorder(3, 255, 0, 0);
-
-	lb = ui->CreateLabel("", 10, Global::windowHeight - 210, 100, 200, nullptr, font, "someText 3 ");
-	lb->SetColor(30, 30, 30);
-	lb->SetBorder(3, 255, 0, 0);
-
-	lb = ui->CreateLabel("", Global::windowWidth - 110, Global::windowHeight - 210, 100, 200, nullptr, font, "someText\n4");
-	lb->SetColor(30, 30, 30);
-	lb->SetBorder(3, 255, 0, 0);
+	for (size_t i = 0; i < 10'000; i++) {
+		int random = RandInt(0, 2);
+		if (random == 0) {
+			objects.emplace_back(MT::Rect{ 10,300,50,50 }, TexMan::GetTex("tree1"));
+		}
+		else if (random == 1) {
+			objects.emplace_back(MT::Rect{ 110,300,50,50 }, TexMan::GetTex("tree2"));
+		}
+		else if (random == 2) {
+			objects.emplace_back(MT::Rect{ 210,300,50,50 }, TexMan::GetTex("tree3"));
+		}
+	}
 
 }
 
@@ -78,39 +74,40 @@ void Game::FrameUpdate() {
 void Game::Input() {
 	while (SDL_PollEvent(&event)) {
 		ui->ManageInput(event);
-		Point oldSize{ Global::windowWidth, Global::windowHeight };
-		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_UP) {
-			Global::windowHeight += 100;
-			window.Resize(Global::windowWidth, Global::windowHeight);
-			ren->Resize(Global::windowWidth, Global::windowHeight);
-		}
-		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_DOWN) {
-			Global::windowHeight -= 100;
-			window.Resize(Global::windowWidth, Global::windowHeight);
-			ren->Resize(Global::windowWidth, Global::windowHeight);
-		}
-		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_RIGHT) {
-			Global::windowWidth += 100;
-			window.Resize(Global::windowWidth, Global::windowHeight);
-			ren->Resize(Global::windowWidth, Global::windowHeight);
-		}
-		if (event.type == SDL_KEYDOWN && event.key.keysym.scancode == SDL_SCANCODE_LEFT) {
-			Global::windowWidth -= 100;
-			window.Resize(Global::windowWidth, Global::windowHeight);
-			ren->Resize(Global::windowWidth, Global::windowHeight);
-
-		}
-		Point newSize{ Global::windowWidth, Global::windowHeight };
-		if (newSize != oldSize) {
-			ui->Resize(newSize, oldSize,true);
-		}
-
 		Exit();
 	}
 }
 
 void Game::Render() {
 	ren->ClearFrame(255, 255, 255);
+	MT::Texture* tex1 = TexMan::GetTex("grass");
+	// WarmUp
+	for (size_t i = 0; i < 1'000; i++) {
+		ren->DrawSprite({ 0,0,100,100 }, tex1);
+	}
+
+
+	// 1 Texture
+	MT::Timer::Tic();
+	for (size_t i = 0; i < 10'000; i++) {
+		ren->DrawSprite({ 0,0,100,100 }, tex1);
+	}
+	time1 += MT::Timer::Tac<std::chrono::microseconds>();
+
+	// 1 Texture
+	MT::Timer::Tic();
+	for (auto &ob : objects) {
+		ren->DrawSprite(ob.rect, ob.tex);
+	}
+
+	time2 += MT::Timer::Tac<std::chrono::microseconds>();
+
+	if (Global::frameCount % 200 == 0) {
+		std::println("Time1: {}us Time2: {}us\n\n", time1/200, time2/200);
+		time1 = 0;
+		time2 = 0;
+	}
+
 	ui->Render();
 	ren->Present();
 }
