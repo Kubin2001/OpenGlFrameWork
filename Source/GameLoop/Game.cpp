@@ -44,7 +44,7 @@ void Game::Start() {
 	ren->FlatDrawSetUp();
 
 	for (size_t i = 0; i < 10'000; i++) {
-		int random = RandInt(0, 2);
+		int random = RandInt(0, 6);
 		if (random == 0) {
 			objects.emplace_back(MT::Rect{ 10,300,50,50 }, TexMan::GetTex("tree1"));
 		}
@@ -53,6 +53,18 @@ void Game::Start() {
 		}
 		else if (random == 2) {
 			objects.emplace_back(MT::Rect{ 210,300,50,50 }, TexMan::GetTex("tree3"));
+		}
+		else if (random == 3) {
+			objects.emplace_back(MT::Rect{ 310,300,50,50 }, TexMan::GetTex("granite"));
+		}
+		else if (random == 4) {
+			objects.emplace_back(MT::Rect{ 410,300,50,50 }, TexMan::GetTex("grass"));
+		}
+		else if (random == 5) {
+			objects.emplace_back(MT::Rect{ 510,300,50,50 }, TexMan::GetTex("water"));
+		}
+		else if (random == 6) {
+			objects.emplace_back(MT::Rect{ 610,300,50,50 }, TexMan::GetTex("maskTex"));
 		}
 	}
 
