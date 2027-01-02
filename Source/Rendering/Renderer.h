@@ -340,16 +340,16 @@ namespace MT {
 		inline static constexpr unsigned int renderRectSize = 5;
 		inline static constexpr unsigned int renderRectExSize = 8;
 		inline static constexpr unsigned int renderCopySize = 6;
-		inline static constexpr unsigned int renderCopyPartSize = 9;
-		inline static constexpr unsigned int renderCopyExSize = 12;
-		inline static constexpr unsigned int renderCopyCircleSize = 6;
+		inline static constexpr unsigned int renderCopyPartSize = 10;
+		inline static constexpr unsigned int renderCopyExSize = 13;
+		inline static constexpr unsigned int renderCopyCircleSize = 7;
 		inline static constexpr unsigned int renderCircleSize = 6;
 		inline static constexpr unsigned int renderRoundedSize = 6;
-		inline static constexpr unsigned int renderCopyRoundedSize = 6;
-		inline static constexpr unsigned int renderFilteredSize = 9;
+		inline static constexpr unsigned int renderCopyRoundedSize = 7;
+		inline static constexpr unsigned int renderFilteredSize = 10;
 		inline static constexpr unsigned int renderBorderSize = 6;
 		inline static constexpr unsigned int renderRoundedBorderSize = 7;
-		inline static constexpr unsigned int renderMaskedSize = 9;
+		inline static constexpr unsigned int renderMaskedSize = 11;
 		inline static constexpr unsigned int renderDoubleMaskedSize = 13;
 		inline static constexpr unsigned int renderShapeSize = 5;
 		inline static constexpr unsigned int renderShadowSize = 8;
@@ -417,6 +417,30 @@ namespace MT {
 				glBindTexture(GL_TEXTURE_2D, tex->texture);
 
 				cpuCurrTexId++;
+			}
+		}
+
+		inline void MoveDoubleSampler(MT::Texture* tex, MT::Texture* tex2) {
+			if (tex->texture != cpuSamplers[tex->samplerIndex] || tex2->texture != cpuSamplers[tex2->samplerIndex]) {
+				if (cpuCurrTexId + 2 > maxTextureSlots) {
+					Present(false);
+				}
+
+				if (tex->texture != cpuSamplers[tex->samplerIndex]) {
+					tex->samplerIndex = static_cast<GLint>(cpuCurrTexId);
+					cpuSamplers[cpuCurrTexId] = tex->texture;
+					glActiveTexture(GL_TEXTURE0 + cpuCurrTexId);
+					glBindTexture(GL_TEXTURE_2D, tex->texture);
+					cpuCurrTexId++;
+				}
+
+				if (tex2->texture != cpuSamplers[tex2->samplerIndex]) {
+					tex2->samplerIndex = static_cast<GLint>(cpuCurrTexId);
+					cpuSamplers[cpuCurrTexId] = tex2->texture;
+					glActiveTexture(GL_TEXTURE0 + cpuCurrTexId);
+					glBindTexture(GL_TEXTURE_2D, tex2->texture);
+					cpuCurrTexId++;
+				}
 			}
 		}
 
@@ -595,11 +619,9 @@ namespace MT {
 			currentIndex += currentSize;
 		}
 
-		inline void DrawSpritePart(const Rect& rect, const Rect& source, const Texture* texture) {
+		inline void DrawSpritePart(const Rect& rect, const Rect& source, Texture* texture) {
 			if (!texture) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
-
-			BindTex0(texture);
 
 			SwapProgram(renderCopyPartId, copyPartVao.vao);
 
@@ -614,6 +636,8 @@ namespace MT {
 				Present(false);
 			}
 
+			MoveSampler(texture);
+
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
 			ptr[1] = static_cast<float>(rect.y);
@@ -624,16 +648,17 @@ namespace MT {
 			ptr[6] = sourceW;
 			ptr[7] = sourceH;
 			ptr[8] = static_cast<float>(texture->alpha);
+			ptr[9] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
 
 		template<bool texNullCheck = true>
-		inline void DrawSpriteEX(const Rect& rect, const Rect& source, const Texture* texture, const float rotation = 0.0f, const bool flip = false, std::optional<Point> rotCenter = std::nullopt) {
+		inline void DrawSpriteEX(const Rect& rect, const Rect& source, Texture* texture, 
+			const float rotation = 0.0f, const bool flip = false, std::optional<Point> rotCenter = std::nullopt) {
 			if constexpr (texNullCheck) {
 				if (!texture) { return; }
 			}
-			BindTex0(texture);
 
 			SwapProgram(renderCopyExId, copyExVao.vao);
 			currentSize = renderCopyExSize;
@@ -658,6 +683,8 @@ namespace MT {
 				Present(false);
 			}
 
+			MoveSampler(texture);
+
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
 			ptr[1] = static_cast<float>(rect.y);
@@ -677,21 +704,20 @@ namespace MT {
 			ptr[9] = rotation;
 			ptr[10] = centerX;
 			ptr[11] = centerY;
+			ptr[12] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
 
-		inline void DrawSpriteEX(const Rect& rect, const Texture* texture, const float rotation = 0.0f, const bool flip = false, std::optional<Point> rotCenter = std::nullopt) {
+		inline void DrawSpriteEX(const Rect& rect, Texture* texture, const float rotation = 0.0f, const bool flip = false, std::optional<Point> rotCenter = std::nullopt) {
 			if (!texture) { return; }
 			const Rect fullSource = { 0, 0, static_cast<int>(texture->w), static_cast<int>(texture->h) };
 			DrawSpriteEX<false>(rect, fullSource, texture, rotation, flip, rotCenter);
 		}
 
-		inline void DrawCircleSprite(const Rect& rect, const Texture* texture, const float radius = 0.5f) {
+		inline void DrawCircleSprite(const Rect& rect, Texture* texture, const float radius = 0.5f) {
 			if (!texture) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
-
-			BindTex0(texture);
 
 			SwapProgram(renderCopyCircleId, copyCircleVao.vao);
 
@@ -701,6 +727,8 @@ namespace MT {
 				Present(false);
 			}
 
+			MoveSampler(texture);
+
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
 			ptr[1] = static_cast<float>(rect.y);
@@ -708,6 +736,7 @@ namespace MT {
 			ptr[3] = static_cast<float>(rect.h);
 			ptr[4] = radius;
 			ptr[5] = static_cast<float>(texture->alpha);
+			ptr[6] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
@@ -756,19 +785,19 @@ namespace MT {
 			currentIndex += currentSize;
 		}
 
-		inline void DrawRoundedSprite(const Rect& rect, const Texture* texture, int roundingSize = 8) {
+		inline void DrawRoundedSprite(const Rect& rect, Texture* texture, int roundingSize = 8) {
 			if (!texture) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
 
 			SwapProgram(renderCopyRoundedId, roundedCopyVao.vao);
-
-			BindTex0(texture);
 
 			currentSize = renderCopyRoundedSize;
 
 			if (currentIndex + currentSize > Renderer::batchSize) {
 				Present(false);
 			}
+
+			MoveSampler(texture);
 
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
@@ -777,12 +806,13 @@ namespace MT {
 			ptr[3] = static_cast<float>(rect.h);
 			ptr[4] = static_cast<float>(texture->alpha);
 			ptr[5] = static_cast<float>(roundingSize);
+			ptr[6] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
 
 		template<bool texNullCheck = true>
-		inline void DrawFilteredSprite(const Rect& rect, const Rect& source, const Texture* texture, const Color& filter) {
+		inline void DrawFilteredSprite(const Rect& rect, const Rect& source, Texture* texture, const Color& filter) {
 			if constexpr(texNullCheck) {
 				if (!texture) { return; }
 			}
@@ -791,13 +821,13 @@ namespace MT {
 
 			SwapProgram(renderCopyFilterId, filteredVao.vao);
 
-			BindTex0(texture);
-
 			currentSize = renderFilteredSize;
 
 			if (currentIndex + currentSize > Renderer::batchSize) {
 				Present(false);
 			}
+
+			MoveSampler(texture);
 
 			const float sourceX = static_cast<float>(source.x) / texture->w;
 			const float sourceY = static_cast<float>(source.y) / texture->h;
@@ -814,11 +844,12 @@ namespace MT {
 			ptr[6] = sourceW;
 			ptr[7] = sourceH;
 			ptr[8] = CompressRGBA(filter, texture->alpha);
+			ptr[9] = static_cast<float>(texture->samplerIndex);
 
 			currentIndex += currentSize;
 		}
 
-		inline void DrawFilteredSprite(const Rect& rect, const Texture* texture, const Color& filter) {
+		inline void DrawFilteredSprite(const Rect& rect, Texture* texture, const Color& filter) {
 			if (!texture) { return; }
 			const Rect fullSource = { 0, 0, static_cast<int>(texture->w), static_cast<int>(texture->h) };
 			DrawFilteredSprite<false>(rect, fullSource, texture, filter);
@@ -869,18 +900,9 @@ namespace MT {
 			currentIndex += currentSize;
 		}
 
-		inline void DrawMaskedOverlay(const Rect& rect, const Rect& source, const Texture* tex1, const Texture* tex2) {
+		inline void DrawMaskedOverlay(const Rect& rect, const Rect& source, Texture* tex1, Texture* tex2) {
 			if (!tex1 || !tex2) { return; }
 			if (!vievPort.IsColliding(rect)) { return; }
-
-			BindTex0(tex1);
-			if (currentMaskTexture != tex2->texture) {
-				Present(false);
-				glActiveTexture(GL_TEXTURE1);
-				glBindTexture(GL_TEXTURE_2D, tex2->texture);
-				currentMaskTexture = tex2->texture;
-				glActiveTexture(GL_TEXTURE0);
-			}
 
 			SwapProgram(renderMaskedId, maskedVao.vao);
 
@@ -895,6 +917,8 @@ namespace MT {
 				Present(false);
 			}
 
+			MoveDoubleSampler(tex1, tex2);
+
 			float* ptr = &globalVertices[currentIndex];
 			ptr[0] = static_cast<float>(rect.x);
 			ptr[1] = static_cast<float>(rect.y);
@@ -905,6 +929,8 @@ namespace MT {
 			ptr[6] = sourceW;
 			ptr[7] = sourceH;
 			ptr[8] = static_cast<float>(tex1->alpha);
+			ptr[9] = static_cast<float>(tex1->samplerIndex);
+			ptr[10] = static_cast<float>(tex2->samplerIndex);
 
 			currentIndex += currentSize;
 		}

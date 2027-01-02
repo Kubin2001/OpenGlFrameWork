@@ -92,27 +92,39 @@ void Game::Input() {
 
 void Game::Render() {
 	ren->ClearFrame(255, 255, 255);
-	MT::Texture* tex1 = TexMan::GetTex("grass");
-	// WarmUp
-	for (size_t i = 0; i < 1'000; i++) {
-		ren->DrawSprite({ 0,0,100,100 }, tex1);
+	MT::Texture* tex1 = TexMan::GetTex("tree1");
+	MT::Texture* tex2 = TexMan::GetTex("tree2");
+	MT::Texture* tex3 = TexMan::GetTex("tree3");
+	MT::Texture* tex4 = TexMan::GetTex("water");
+	//// WarmUp
+	//for (size_t i = 0; i < 1'000; i++) {
+	//	ren->DrawSprite({ 0,0,100,100 }, tex1);
+	//}
+
+
+	//// 1 Texture
+	//MT::Timer::Tic();
+	//for (size_t i = 0; i < 10'000; i++) {
+	//	ren->DrawSprite({ 0,0,100,100 }, tex1);
+	//}
+	//time1 += MT::Timer::Tac<std::chrono::microseconds>();
+
+	//// 1 Texture
+	//MT::Timer::Tic();
+	//for (auto &ob : objects) {
+	//	ren->DrawSprite(ob.rect, ob.tex);
+	//}
+	//time2 += MT::Timer::Tac<std::chrono::microseconds>();
+
+	for (size_t i = 0; i < 100; i++) {
+		ren->DrawSprite({10,10,50,50}, tex1);
+		ren->DrawSpritePart({ 110,10,50,50 }, MT::Rect{ 0,0, tex1->w, tex1->h / 2 }, tex2);
+		ren->DrawSpriteEX({ 220,10,50,50 }, MT::Rect{ 0,0, tex1->w/2, tex1->h }, tex3, Global::frameCount, false);
+		ren->DrawCircleSprite({ 330,10,50,50 }, tex1);
+		ren->DrawRoundedSprite({ 440,10,50,50 }, tex4, 8);
+		ren->DrawFilteredSprite({ 550,10,50,50 }, tex1, {120,120,120});
+		ren->DrawMaskedOverlay({ 660,10,50,50 }, {0,0,tex1->w, tex1->h}, tex4 ,tex1);
 	}
-
-
-	// 1 Texture
-	MT::Timer::Tic();
-	for (size_t i = 0; i < 10'000; i++) {
-		ren->DrawSprite({ 0,0,100,100 }, tex1);
-	}
-	time1 += MT::Timer::Tac<std::chrono::microseconds>();
-
-	// 1 Texture
-	MT::Timer::Tic();
-	for (auto &ob : objects) {
-		ren->DrawSprite(ob.rect, ob.tex);
-	}
-
-	time2 += MT::Timer::Tac<std::chrono::microseconds>();
 
 	if (Global::frameCount % 200 == 0) {
 		std::println("Time1: {}us Time2: {}us\n\n", time1/200, time2/200);

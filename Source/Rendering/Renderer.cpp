@@ -220,25 +220,25 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
 
     DefineAtributes(VBO, copyVao, renderCopySize, { 4,1,1 });
 
-    DefineAtributes(VBO, copyPartVao, renderCopyPartSize, { 4,4,1 });
+    DefineAtributes(VBO, copyPartVao, renderCopyPartSize, { 4,4,1,1 });
 
-    DefineAtributes(VBO, copyExVao, renderCopyExSize, { 4,4,2,2});
+    DefineAtributes(VBO, copyExVao, renderCopyExSize, { 4,4,2,2,1});
 
-    DefineAtributes(VBO, copyCircleVao, renderCopyCircleSize, { 4,2 });
+    DefineAtributes(VBO, copyCircleVao, renderCopyCircleSize, { 4,2,1 });
 
     DefineAtributes(VBO, circleVao, renderCircleSize, { 4,1,1 });
 
     DefineAtributes(VBO, roundedVao, renderRoundedSize, { 4,1,1});
 
-    DefineAtributes(VBO, roundedCopyVao, renderCopyRoundedSize, { 4,1,1 });
+    DefineAtributes(VBO, roundedCopyVao, renderCopyRoundedSize, { 4,1,1,1 });
 
-    DefineAtributes(VBO, filteredVao, renderFilteredSize, { 4,4,1 });
+    DefineAtributes(VBO, filteredVao, renderFilteredSize, { 4,4,1,1 });
 
     DefineAtributes(VBO, borderVao, renderBorderSize, { 4,1,1 });
 
     DefineAtributes(VBO, roundedBorderVao, renderRoundedBorderSize, { 4,1,1,1 });
 
-    DefineAtributes(VBO, maskedVao, renderMaskedSize, { 4,4,1 });
+    DefineAtributes(VBO, maskedVao, renderMaskedSize, { 4,4,1,1,1 });
 
     DefineAtributes(VBO, doubleMaskedVao, renderDoubleMaskedSize, { 4,4,4,1 });
 
@@ -341,8 +341,19 @@ bool MT::Renderer::Start(const MT::Window &mtWindow) {
     for (size_t i = 0; i < this->maxTextureSlots; i++) {
         samplerFiller.push_back(i);
     }
-    glUseProgram(renderCopyId);
-    glUniform1iv(glGetUniformLocation(renderCopyId, "uTextures"), maxTextureSlots, samplerFiller.data());
+
+    auto assignUTextures = [&](unsigned int program) {
+        glUseProgram(program);
+        glUniform1iv(glGetUniformLocation(program, "uTextures"), maxTextureSlots, samplerFiller.data());
+    };
+
+    assignUTextures(renderCopyId);
+    assignUTextures(renderCopyPartId);
+    assignUTextures(renderCopyExId);
+    assignUTextures(renderCopyCircleId);
+    assignUTextures(renderCopyRoundedId);
+    assignUTextures(renderCopyFilterId);
+    assignUTextures(renderMaskedId);
 
 
     renderTarget = std::make_unique<RenderTarget>(W, H);
